@@ -1,76 +1,146 @@
 # kafka
 
-Three small Spring Boot applications that exchange JSON `User` records over Apache Kafka.
-Each module is a standalone Maven project with its own Maven wrapper, built on
-**Spring Boot 4.2 / Spring for Apache Kafka 4.2 / Java 21**.
+Three small Spring Boot apps that pass JSON `User` records over Apache Kafka: one producer behind a REST endpoint and two consumers in different consumer groups.
 
-| Module | Demonstrates |
+![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?logo=springboot)
+![Spring Kafka](https://img.shields.io/badge/Spring_Kafka-4.2-6DB33F?logo=spring)
+![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-4.4_KRaft-231F20?logo=apachekafka)
+![Status](https://img.shields.io/badge/status-learning_project-blue)
+
+I put this together to learn the Kafka basics with Spring: producing with `KafkaTemplate`, consuming with `@KafkaListener`, and what consumer groups actually change. It's a hands-on learning project with one concept per module. I recently moved everything to Spring Boot 4.2 and Java 21, hardened the JSON deserialisation on the consumer side and added a single-node KRaft broker in Docker Compose, so there's no ZooKeeper to run.
+
+## What's inside
+
+| Module | Concept it teaches |
 |---|---|
-| `kafka-hello-world-producer` | REST endpoint `POST /kafka/publish` that publishes a `User` as JSON with `KafkaTemplate` |
-| `kafka-hello-world-consumer` | `@KafkaListener` in consumer group `group_id` deserialising JSON into its own `User` record |
-| `kafka-hello-world` | A second consumer in a different group (`group_id_one`), showing that every group receives every record |
+| [`kafka-hello-world-producer`](kafka-hello-world-producer) | **Producing.** `POST /kafka/publish` takes a JSON `User` and sends it to the `users` topic with `KafkaTemplate`, asynchronously, without type headers. |
+| [`kafka-hello-world-consumer`](kafka-hello-world-consumer) | **Consuming safely.** A `@KafkaListener` in group `group_id` turns each record into its own `User` record, with an error-handling deserializer so one bad record can't block the partition. |
+| [`kafka-hello-world`](kafka-hello-world) | **Consumer groups.** The same listener in a second group, `group_id_one`. Both apps receive every record, because each group tracks its own offsets. |
 
-## Architecture / flow
+## How it works
 
-```
-curl -> POST /kafka/publish (producer, 127.0.0.1:9000)
-          └─ Producer -> KafkaTemplate.send("users", user)   JSON, no type headers
-                                   │
-                              [topic: users]
-                          ┌────────┴─────────┐
-              group "group_id"         group "group_id_one"
-       kafka-hello-world-consumer        kafka-hello-world
+```mermaid
+graph LR
+    C["curl"] -->|"POST /kafka/publish"| P["kafka-hello-world-producer<br/>127.0.0.1:9000"]
+    P -->|"KafkaTemplate.send, JSON"| T[("topic: users")]
+    T -->|"group: group_id"| A["kafka-hello-world-consumer"]
+    T -->|"group: group_id_one"| B["kafka-hello-world"]
 ```
 
-Consumers use `ErrorHandlingDeserializer` -> `JacksonJsonDeserializer`, always deserialise into their
-own `model.User` (producer type headers are ignored) and trust only their own model package.
-Malformed records are logged and skipped rather than redelivered forever.
+- The producer serialises with `JacksonJsonSerializer` and doesn't add a `__TypeId__` header, so its class names never leak into the topic.
+- Each consumer wraps `JacksonJsonDeserializer` in an `ErrorHandlingDeserializer`, always deserialises into its own `model.User`, ignores type headers and only trusts its own model package. A malformed record is logged and skipped instead of being redelivered forever.
+- Consumers use `auto-offset-reset=earliest`, so a brand-new group starts from the beginning of the topic.
+- No topic is declared in code. The broker's default topic auto-creation should create `users` the first time it's used.
 
-## Prerequisites
+## Tech stack
 
-- JDK 21 or newer
-- Docker with Compose v2 (for the broker)
-- Maven is optional: every module ships a script-only Maven wrapper (`./mvnw`, Maven 3.10.3)
+| Layer | Tech |
+|---|---|
+| Language | Java 21 |
+| Framework | Spring Boot 4.2.0, Spring MVC (producer), Spring for Apache Kafka 4.2 |
+| Serialisation | Jackson 3 (`JacksonJsonSerializer` / `JacksonJsonDeserializer`) |
+| Broker | Apache Kafka 4.4 in KRaft mode (`apache/kafka:4.4.0`), run with Docker Compose |
+| Build and tests | Maven wrapper in each module (Maven 3.10.3), JUnit, MockMvc |
 
-## Running
+## Getting started
 
-```bash
-cp .env.example .env          # set KAFKA_CLUSTER_ID (see comment in the file)
-docker compose up -d          # Kafka on 127.0.0.1:9092
-set -a; source .env; set +a   # export the variables for the Spring Boot apps
+### Prerequisites
 
-(cd kafka-hello-world-consumer && ./mvnw spring-boot:run)   # terminal 1
-(cd kafka-hello-world && ./mvnw spring-boot:run)            # terminal 2
-(cd kafka-hello-world-producer && ./mvnw spring-boot:run)   # terminal 3
+- Java 21 or newer
+- Docker with Compose v2, for the broker
+- Maven is optional: every module ships a script-only Maven wrapper (`./mvnw`)
 
-curl -X POST http://127.0.0.1:9000/kafka/publish \
-     -H 'Content-Type: application/json' -d '{"name":"Alice","age":30}'
+> I haven't run the Compose file on my machine yet, so treat the Docker part as "should work". The tests don't need a broker.
 
-docker compose down           # add -v to delete the broker data volume
-```
+### Run it
 
-Consumers log `Received record from topic users`; set
-`LOGGING_LEVEL_COM_EXAMPLE=DEBUG` to also log payloads.
+1. Create your `.env` and set `KAFKA_CLUSTER_ID` (the comment in the file shows how to generate one):
 
-Tests need no broker (listener auto-startup is disabled, the producer is mocked or idle):
+   ```bash
+   cp .env.example .env
+   ```
 
-```bash
-for m in kafka-hello-world-producer kafka-hello-world-consumer kafka-hello-world; do (cd $m && ./mvnw -q verify); done
-```
+2. Start Kafka on `127.0.0.1:9092`:
 
-## Environment variables
+   ```bash
+   docker compose up -d
+   ```
 
-| Variable | Used by | Default | Description |
+3. Export the variables in every terminal you run an app from:
+
+   ```bash
+   set -a; source .env; set +a
+   ```
+
+4. Start the two consumers and the producer, one terminal each:
+
+   ```bash
+   (cd kafka-hello-world-consumer && ./mvnw spring-boot:run)
+   ```
+
+   ```bash
+   (cd kafka-hello-world && ./mvnw spring-boot:run)
+   ```
+
+   ```bash
+   (cd kafka-hello-world-producer && ./mvnw spring-boot:run)
+   ```
+
+5. Publish a user. The endpoint echoes it back, and both consumers log `Received record from topic users`:
+
+   ```bash
+   curl -X POST http://127.0.0.1:9000/kafka/publish \
+        -H 'Content-Type: application/json' -d '{"name":"Alice","age":30}'
+   ```
+
+6. Stop the broker when you're done (add `-v` to delete its data volume):
+
+   ```bash
+   docker compose down
+   ```
+
+To see the payloads in the logs as well, run the apps with `LOGGING_LEVEL_COM_EXAMPLE=DEBUG`.
+
+### Environment variables
+
+See [`.env.example`](.env.example).
+
+| Variable | Required | What it's for | Example |
 |---|---|---|---|
-| `KAFKA_BOOTSTRAP_SERVERS` | all apps | `localhost:9092` | Comma-separated `host:port` broker list (no `http://`) |
-| `KAFKA_PORT` | compose | `9092` | Host port for the broker (127.0.0.1 only) |
-| `KAFKA_CLUSTER_ID` | compose | *none - required* | KRaft cluster id of the local broker |
-| `SERVER_ADDRESS` | producer | `127.0.0.1` | Interface the producer's HTTP server binds to |
-| `SERVER_PORT` | producer | `9000` | Producer HTTP port |
+| `KAFKA_CLUSTER_ID` | yes for Compose | KRaft cluster id of the local broker. Compose refuses to start without it. | output of `kafka-storage.sh random-uuid` |
+| `KAFKA_BOOTSTRAP_SERVERS` | no, defaults to `localhost:9092` | All three apps. Comma-separated `host:port` broker list, no `http://`. | `localhost:9092` |
+| `KAFKA_PORT` | no, defaults to `9092` | Compose only. Host port for the broker (127.0.0.1 only). If you change it, change `KAFKA_BOOTSTRAP_SERVERS` to match. | `9092` |
+| `SERVER_ADDRESS` | no, defaults to `127.0.0.1` | Producer: interface the HTTP server binds to. Only widen it behind some form of auth. | `127.0.0.1` |
+| `SERVER_PORT` | no, defaults to `9000` | Producer HTTP port | `9000` |
+
+### Run the tests
+
+The tests need no broker: listener auto-startup is off in the consumers, and the producer tests mock or never call Kafka.
+
+```bash
+for m in kafka-hello-world-producer kafka-hello-world-consumer kafka-hello-world; do (cd "$m" && ./mvnw -q verify); done
+```
+
+## Project structure
+
+```text
+kafka/
+├── docker-compose.yml            # single-node Kafka 4.4 in KRaft mode, loopback only
+├── .env.example                  # broker and producer variables
+├── kafka-hello-world-producer/   # REST endpoint + KafkaTemplate
+├── kafka-hello-world-consumer/   # @KafkaListener, group group_id
+└── kafka-hello-world/            # @KafkaListener, group group_id_one
+```
 
 ## Security notes
 
-- The local broker is unauthenticated PLAINTEXT and therefore bound to loopback only.
-- The producer's endpoint has no authentication; it listens on 127.0.0.1 unless `SERVER_ADDRESS` is changed.
-- Request/record payloads are logged only at DEBUG.
-- `.env` is git-ignored; only `.env.example` is committed.
+- The local broker is unauthenticated PLAINTEXT, which is why Compose publishes it on 127.0.0.1 only. Don't expose this setup on a network.
+- The producer's endpoint has no authentication. It listens on 127.0.0.1 unless you change `SERVER_ADDRESS`.
+- Request and record payloads are only logged at DEBUG.
+- `.env` is git-ignored. Only `.env.example` is committed.
+
+## Known limitations
+
+- The producer doesn't wait for the broker to acknowledge the send. The HTTP call returns straight away, and a failed send only shows up as an error in the producer's log.
+- There's no dead-letter topic. Records that fail to deserialise are logged and dropped.
