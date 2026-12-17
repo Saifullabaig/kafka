@@ -1,34 +1,48 @@
-HELP.md
+# ---- Build output ----
 target/
-.mvn/
-mvnw
-mvnw.cmd
-!**/src/main/**
-!**/src/test/**
-m2/
-### STS ###
-.apt_generated
+build/
+bin/
+out/
+*.class
+*.jar
+*.war
+HELP.md
+
+# ---- Runtime output ----
+*.log
+
+# ---- Secrets: never commit real environment files ----
+.env
+.env.*
+!.env.example
+
+# ---- IDEs ----
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
 .classpath
-.factorypath
 .project
-.settings
+.settings/
+.factorypath
+.apt_generated
 .springBeans
 .sts4-cache
-
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-
-### NetBeans ###
+/.metadata/
 /nbproject/private/
 /nbbuild/
 /dist/
 /nbdist/
 /.nb-gradle/
-build/
 
-### VS Code ###
-.vscode/
-/.metadata/
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- Local worktrees ----
+.worktrees/
+
+# ---- Maven wrapper ----
+# The wrapper (mvnw, mvnw.cmd, .mvn/wrapper/maven-wrapper.properties) IS committed.
+# It is script-only, so there is no maven-wrapper.jar to track.
