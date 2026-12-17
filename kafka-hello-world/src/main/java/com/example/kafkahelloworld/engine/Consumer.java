@@ -1,6 +1,6 @@
 package com.example.kafkahelloworld.engine;
 
-import com.example.kafkahelloworldproducer.model.User;
+import com.example.kafkahelloworld.model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;

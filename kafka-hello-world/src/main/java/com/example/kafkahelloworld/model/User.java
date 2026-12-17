@@ -1,4 +1,4 @@
-package com.example.kafkahelloworldproducer.model;
+package com.example.kafkahelloworld.model;
 
 import org.springframework.stereotype.Component;
 
