@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 322" width="1280" height="322" role="img" aria-labelledby="t">
+<title id="t">A producer appends records to the users topic while two consumer groups each read it at their own offset.</title>
+<style>
+.s{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-weight:600}
+.ink{fill:#16202B}.mute{fill:#56626D}.teal{fill:#0B6E75}.red{fill:#C2412D}.on{fill:#16202B}
+.d{fill:#F5B301;stroke:#16202B;stroke-width:4}
+.box{fill:#EDF1F3;stroke:#16202B;stroke-width:6}
+.ln{fill:none;stroke:#0B6E75;stroke-width:10}.lk{fill:none;stroke:#16202B;stroke-width:6}.gh{fill:none;stroke:#C3CCD3;stroke-width:4}
+.mid{text-anchor:middle}.end{text-anchor:end}
+@media (prefers-reduced-motion:no-preference){
+.rec{animation:rec 14s ease-in-out infinite}.g1{animation:a 14s ease-in-out infinite}.g2{animation:b 14s ease-in-out infinite}
+@keyframes rec{0%,6%{transform:none;opacity:1}16%,92%{transform:translateX(-156px);opacity:1}95%{transform:translateX(-156px);opacity:0}96%{transform:none;opacity:0}100%{transform:none;opacity:1}}
+@keyframes a{0%,18%{transform:none;opacity:1}24%,34%{transform:translateX(112px)}40%,92%{transform:translateX(224px);opacity:1}95%{transform:translateX(224px);opacity:0}96%{transform:none;opacity:0}100%{transform:none;opacity:1}}
+@keyframes b{0%,28%{transform:none;opacity:1}34%,52%{transform:translateX(112px)}58%,76%{transform:translateX(224px)}82%,92%{transform:translateX(336px);opacity:1}95%{transform:translateX(336px);opacity:0}96%{transform:none;opacity:0}100%{transform:none;opacity:1}}
+}
+</style>
+<defs><clipPath id="c"><rect x="0" y="60" width="900" height="200"/></clipPath></defs>
+<g class="m" font-size="38"><text class="teal" x="0" y="42">group_id</text><text class="ink end" x="884" y="42">topic: users</text><text class="red" x="0" y="302">group_id_one</text><text class="mute end" x="1280" y="302">POST /kafka/publish</text></g>
+<rect class="gh" x="786" y="112" width="96" height="96" stroke-dasharray="14 10"/>
+<path class="lk" d="M1066 160H918"/><path class="ink" d="M922 140v40l-30-20z"/>
+<rect class="d" x="2" y="112" width="96" height="96"/><rect class="d" x="114" y="112" width="96" height="96"/><rect class="d" x="226" y="112" width="96" height="96"/><rect class="d" x="338" y="112" width="96" height="96"/><rect class="d" x="450" y="112" width="96" height="96"/><rect class="d" x="562" y="112" width="96" height="96"/><rect class="d" x="674" y="112" width="96" height="96"/>
+<g class="s on mid" font-size="50"><text x="50" y="178">0</text><text x="162" y="178">1</text><text x="274" y="178">2</text><text x="386" y="178">3</text><text x="498" y="178">4</text><text x="610" y="178">5</text><text x="722" y="178">6</text></g>
+<g class="rec"><rect class="d" x="942" y="112" width="96" height="96"/><text class="s on mid" font-size="50" x="990" y="178">7</text></g>
+<rect class="box" x="1067" y="103" width="210" height="114"/><text class="m ink mid" font-size="38" x="1172" y="173">producer</text>
+<g clip-path="url(#c)"><path class="g1 teal" d="M-900 72H634V60l26 20-26 20V88H-900z"/><path class="g2 red" d="M-900 232H298V220l26 20-26 20V248H-900z"/></g>
+</svg>
