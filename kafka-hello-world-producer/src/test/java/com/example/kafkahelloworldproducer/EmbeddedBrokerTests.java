@@ -25,9 +25,11 @@ import org.springframework.test.web.servlet.MockMvc;
  * Publishes through the REST endpoint to an in-process KRaft broker and reads the raw record
  * back. The consumer modules' EmbeddedBrokerTests feed this same JSON to their listeners.
  */
-@SpringBootTest
+// The broker address is only mapped for this context. Letting @EmbeddedKafka set
+// spring.kafka.bootstrap-servers would change it JVM-wide and break tests that run later.
+@SpringBootTest(properties = "spring.kafka.bootstrap-servers=${spring.embedded.kafka.brokers}")
 @AutoConfigureMockMvc
-@EmbeddedKafka(topics = Producer.TOPIC, partitions = 1, bootstrapServersProperty = "spring.kafka.bootstrap-servers")
+@EmbeddedKafka(topics = Producer.TOPIC, partitions = 1, bootstrapServersProperty = "spring.embedded.kafka.brokers")
 @DirtiesContext
 class EmbeddedBrokerTests {
 

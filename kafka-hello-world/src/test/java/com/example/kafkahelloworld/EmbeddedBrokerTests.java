@@ -24,8 +24,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
  * KRaft broker. The JSON is the exact text that kafka-hello-world-producer's
  * EmbeddedBrokerTests asserts on the topic, so the two tests cover both halves of the path.
  */
-@SpringBootTest
-@EmbeddedKafka(topics = Consumer.TOPIC, partitions = 1, bootstrapServersProperty = "spring.kafka.bootstrap-servers")
+// The broker address is only mapped for this context. Letting @EmbeddedKafka set
+// spring.kafka.bootstrap-servers would change it JVM-wide and break tests that run later.
+@SpringBootTest(properties = "spring.kafka.bootstrap-servers=${spring.embedded.kafka.brokers}")
+@EmbeddedKafka(topics = Consumer.TOPIC, partitions = 1, bootstrapServersProperty = "spring.embedded.kafka.brokers")
 @DirtiesContext
 class EmbeddedBrokerTests {
 
