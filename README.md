@@ -147,7 +147,7 @@ kafka/
 
 ## Known limitations
 
-- The producer doesn't wait for the broker to acknowledge the send. The HTTP call returns straight away, and a failed send only shows up as an error in the producer's log.
+- The producer doesn't wait for the broker to acknowledge the send, so a send that fails later only shows up as an error in the producer's log. If it can't reach a broker at all, the request fails with a 500 after 5 seconds (`max.block.ms`).
 - There's no dead-letter topic. Records that fail to deserialise are logged and dropped.
 
 ## License
