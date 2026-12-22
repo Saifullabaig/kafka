@@ -149,3 +149,7 @@ kafka/
 
 - The producer doesn't wait for the broker to acknowledge the send. The HTTP call returns straight away, and a failed send only shows up as an error in the producer's log.
 - There's no dead-letter topic. Records that fail to deserialise are logged and dropped.
+
+## License
+
+[MIT](LICENSE)
