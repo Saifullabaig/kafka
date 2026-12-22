@@ -51,7 +51,7 @@ graph LR
 - Docker with Compose v2, for the broker
 - Maven is optional: every module ships a script-only Maven wrapper (`./mvnw`)
 
-> I haven't run the Compose file on my machine yet, so treat the Docker part as "should work". The tests don't need a broker.
+> I haven't run the Compose file on my machine yet, so treat the Docker part as "should work". The tests don't need Docker.
 
 ### Run it
 
@@ -116,7 +116,12 @@ See [`.env.example`](.env.example).
 
 ### Run the tests
 
-The tests need no broker: listener auto-startup is off in the consumers, and the producer tests mock or never call Kafka.
+You don't need to start anything first. Each module has an `EmbeddedBrokerTests` that runs against a real Kafka broker started inside the test by `spring-kafka-test`:
+
+- The producer's test posts a user to the REST endpoint and reads the raw record back from the `users` topic.
+- Each consumer's test puts that same JSON on the topic, after a malformed record, and checks that the listener gets the user and skips the bad record.
+
+The modules are separate builds, so no single test runs the producer and a consumer together. The two halves meet at the exact JSON text. The other tests run without a broker.
 
 ```bash
 for m in kafka-hello-world-producer kafka-hello-world-consumer kafka-hello-world; do (cd "$m" && ./mvnw -q verify); done
