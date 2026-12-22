@@ -21,6 +21,8 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      # The image defaults to a directory under /tmp, which is not on the volume below.
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
     ports:
       - "127.0.0.1:${KAFKA_PORT:-9092}:9092"

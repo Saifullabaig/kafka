@@ -24,8 +24,9 @@ public class Producer {
     }
 
     /**
-     * Sends asynchronously; the returned future is not awaited, so the HTTP call does not
-     * block on the broker. Failures are logged when the send completes.
+     * Sends asynchronously; the returned future is not awaited, so a failure after the record
+     * is handed over is only logged. If no broker can be reached, {@code send} itself blocks
+     * for up to {@code max.block.ms} and then throws, which the caller sees as an HTTP 500.
      */
     public void sendMessage(User user) {
         log.debug("Publishing user {} to topic {}", user, TOPIC);

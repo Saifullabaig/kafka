@@ -1,12 +1,10 @@
 # kafka
 
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg"><img src=".github/assets/banner-light.svg" width="100%" alt="A producer behind POST /kafka/publish appends records to the users topic. Consumer groups group_id and group_id_one read the same records, each at its own offset."></picture>
+
 Three small Spring Boot apps that pass JSON `User` records over Apache Kafka: one producer behind a REST endpoint and two consumers in different consumer groups.
 
-![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?logo=springboot)
-![Spring Kafka](https://img.shields.io/badge/Spring_Kafka-4.2-6DB33F?logo=spring)
-![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-4.4_KRaft-231F20?logo=apachekafka)
-![Status](https://img.shields.io/badge/status-learning_project-blue)
+Java 21 · Spring Boot 4.2 · Spring Kafka 4.2 · Apache Kafka 4.4 (KRaft) · learning project
 
 I put this together to learn the Kafka basics with Spring: producing with `KafkaTemplate`, consuming with `@KafkaListener`, and what consumer groups actually change. It's a hands-on learning project with one concept per module. I recently moved everything to Spring Boot 4.2 and Java 21, hardened the JSON deserialisation on the consumer side and added a single-node KRaft broker in Docker Compose, so there's no ZooKeeper to run.
 
@@ -51,7 +49,7 @@ graph LR
 - Docker with Compose v2, for the broker
 - Maven is optional: every module ships a script-only Maven wrapper (`./mvnw`)
 
-> I haven't run the Compose file on my machine yet, so treat the Docker part as "should work". The tests don't need a broker.
+> I haven't run the Compose file on my machine yet, so treat the Docker part as "should work". The tests don't need Docker.
 
 ### Run it
 
@@ -116,7 +114,12 @@ See [`.env.example`](.env.example).
 
 ### Run the tests
 
-The tests need no broker: listener auto-startup is off in the consumers, and the producer tests mock or never call Kafka.
+You don't need to start anything first. Each module has an `EmbeddedBrokerTests` that runs against a real Kafka broker started inside the test by `spring-kafka-test`:
+
+- The producer's test posts a user to the REST endpoint and reads the raw record back from the `users` topic.
+- Each consumer's test puts that same JSON on the topic, after a malformed record, and checks that the listener gets the user and skips the bad record.
+
+The modules are separate builds, so no single test runs the producer and a consumer together. The two halves meet at the exact JSON text. The other tests run without a broker.
 
 ```bash
 for m in kafka-hello-world-producer kafka-hello-world-consumer kafka-hello-world; do (cd "$m" && ./mvnw -q verify); done
@@ -142,5 +145,9 @@ kafka/
 
 ## Known limitations
 
-- The producer doesn't wait for the broker to acknowledge the send. The HTTP call returns straight away, and a failed send only shows up as an error in the producer's log.
+- The producer doesn't wait for the broker to acknowledge the send, so a send that fails later only shows up as an error in the producer's log. If it can't reach a broker at all, the request fails with a 500 after 5 seconds (`max.block.ms`).
 - There's no dead-letter topic. Records that fail to deserialise are logged and dropped.
+
+## License
+
+[MIT](LICENSE)
