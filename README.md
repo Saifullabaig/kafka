@@ -1,12 +1,10 @@
 # kafka
 
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg"><img src=".github/assets/banner-light.svg" width="100%" alt="A producer behind POST /kafka/publish appends records to the users topic. Consumer groups group_id and group_id_one read the same records, each at its own offset."></picture>
+
 Three small Spring Boot apps that pass JSON `User` records over Apache Kafka: one producer behind a REST endpoint and two consumers in different consumer groups.
 
-![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?logo=springboot)
-![Spring Kafka](https://img.shields.io/badge/Spring_Kafka-4.2-6DB33F?logo=spring)
-![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-4.4_KRaft-231F20?logo=apachekafka)
-![Status](https://img.shields.io/badge/status-learning_project-blue)
+Java 21 · Spring Boot 4.2 · Spring Kafka 4.2 · Apache Kafka 4.4 (KRaft) · learning project
 
 I put this together to learn the Kafka basics with Spring: producing with `KafkaTemplate`, consuming with `@KafkaListener`, and what consumer groups actually change. It's a hands-on learning project with one concept per module. I recently moved everything to Spring Boot 4.2 and Java 21, hardened the JSON deserialisation on the consumer side and added a single-node KRaft broker in Docker Compose, so there's no ZooKeeper to run.
 
